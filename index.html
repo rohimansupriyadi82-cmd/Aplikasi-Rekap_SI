@@ -194,6 +194,7 @@ dialog div{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
   <button data-v="rekap"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Rekapitulasi</button>
   <button data-v="amplop"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>Cetak Amplop</button>
   <button data-v="atur"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Pengaturan</button>
+  <button data-v="reset"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>Reset Data</button>
  </nav>
  <footer>Data diproses di perangkat ini dan tersimpan di browser. Tidak diunggah ke mana pun.</footer>
 </aside>
@@ -227,6 +228,15 @@ dialog div{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
     <p class="hint">Di jendela cetak: pilih ukuran kertas yang sama dengan amplop, <b>Skala 100%</b>, <b>Margin: Tidak ada</b>, dan matikan <b>Header &amp; footer</b>. Coba dulu di kertas biasa untuk memastikan arah masuk amplop di printer.</p>
     <button class="btn go" id="cetak"><svg viewBox="0 0 24 24"><path d="M6 9V4h12v5M6 18H4v-7h16v7h-2M8 15h8v5H8z"/></svg><span id="cetakT">Cetak Amplop</span></button></div>
    <div id="amList"></div>
+  </section>
+  <section class="view" id="v-reset">
+   <div class="card"><h2>Kembalikan ke awal</h2><p id="rsInfo"></p>
+    <p class="hint">Sebaiknya simpan cadangan dulu sebelum menghapus.</p>
+    <button class="btn" id="rsCadang">Simpan cadangan</button>
+    <button class="btn red" id="rsData">Hapus semua data sekolah</button>
+    <button class="btn red" id="rsAll">Reset total (data dan pengaturan)</button>
+    <p class="hint">"Hapus semua data sekolah" mempertahankan pengaturan seperti nama tim, triwulan, dan persentase. "Reset total" mengembalikan semuanya seperti pertama kali dibuka.</p></div>
+   <div class="card" id="rsUndoBox" hidden><h2>Salah hapus?</h2><p id="rsUndoInfo"></p><button class="btn go" id="rsUndo">Kembalikan data yang dihapus</button></div>
   </section>
   <section class="view" id="v-atur"><div class="card"><h2>Cadangan data</h2>
      <p class="hint" style="margin-top:0">Data hanya tersimpan di browser ini. Simpan cadangan secara berkala, atau gunakan untuk memindahkan data ke komputer lain.</p>
@@ -294,6 +304,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 const $=id=>document.getElementById(id), KEY='rekapSIcv';
 let S=[];   // [{nama, rows:[{uraian,norek,nominal,adm}], honor:{n,total}}]
 const SET=['cv','tw','th','kec','p1','p2','pph','adm','amUk','amPct','amTgl','amDari'];
+const AWAL=Object.fromEntries(SET.map(i=>{const e=$(i);return[i,e.tagName==='SELECT'?([...e.options].find(o=>o.defaultSelected)||e.options[0]).value:e.defaultValue]}));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:2,S,set:Object.fromEntries(SET.map(i=>[i,$(i).value]))}))}catch(e){}};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S||[];SET.forEach(i=>{if(d.set[i]!=null)$(i).value=d.set[i]});if(!(d.v>=2))$('cv').value='Tim Kuli Berkah'}}catch(e){}
 
@@ -377,7 +388,7 @@ const HEAD=p=>['NO','URAIAN BELANJA ','VA / NOREK','NOMINAL','PPN','JUMLAH KOTOR
 const HEAD2=p=>['NAMA LEMBAGA','NOMINAL','PPN','JUMLAH KOTOR','PPh22','ADM SIPLAH','JUMLAH BERSIH',`PERSENTASE CV ${p}%`,'JUMLAH DITERIMA SEKOLAH','TANDA TERIMA'];
 const VIEWS={impor:['Impor SI Sekolah','Masukkan file Standing Instruction, belanja langsung tersusun per sekolah'],
   rincian:['Rincian Sekolah','Periksa dan ubah data sebelum di-export'],
-  rekap:['Rekapitulasi','Ringkasan seluruh sekolah'],amplop:['Cetak Amplop','Satu amplop per sekolah, berisi laporan pencairannya'],atur:['Pengaturan','Identitas rekap dan persentase perhitungan']};
+  rekap:['Rekapitulasi','Ringkasan seluruh sekolah'],reset:['Reset Data','Kosongkan hasil impor dan mulai dari awal'],amplop:['Cetak Amplop','Satu amplop per sekolah, berisi laporan pencairannya'],atur:['Pengaturan','Identitas rekap dan persentase perhitungan']};
 function go(v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   $('vt').textContent=VIEWS[v][0];$('vs').textContent=VIEWS[v][1];document.body.classList.toggle('pa',v==='amplop');
@@ -413,7 +424,7 @@ function render(){
   const t=totals(S.flatMap(s=>s.rows),p),n=S.reduce((a,s)=>a+s.rows.length,0);
   $('stats').innerHTML=[['Sekolah / baris belanja',`${S.length} / ${n}`],['Total nominal','Rp '+fmt(t[0])],[`Persentase CV ${esc($('p1').value)}%`,'Rp '+fmt(t[6])],['Diterima sekolah','Rp '+fmt(t[7])]]
    .map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
-  pintar();langkah();$('nS').textContent=S.length;$('brand').textContent=$('cv').value;
+  pintar();langkah();infoReset();$('nS').textContent=S.length;$('brand').textContent=$('cv').value;
   $('exp').disabled=$('clr').disabled=!S.length;filter();save();
   const old=$('amSek').value;
   $('amSek').innerHTML='<option value="">Semua sekolah</option>'+S.map((s,i)=>`<option value="${i}">${esc(s.nama)}</option>`).join('');
@@ -431,7 +442,23 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   else if(d.del!=null){if(!confirm('Hapus '+S[d.del].nama+' dari rekap?'))return;S.splice(d.del,1)}
   else{const i=+(d.up??d.down),k=d.up!=null?i-1:i+1;if(k<0||k>=S.length)return;[S[i],S[k]]=[S[k],S[i]]}
   render()});
-$('clr').onclick=()=>{if(confirm('Kosongkan semua data rekap?')){S=[];$('log').innerHTML='';render();go('impor')}};
+const UNDO=KEY+'_sebelumReset';
+const simpanan=()=>{try{return JSON.parse(localStorage.getItem(UNDO))}catch(e){return null}};
+function infoReset(){
+  const n=S.length,u=simpanan();
+  $('rsInfo').textContent=n?`Saat ini ada ${n} lembaga dengan ${S.reduce((a,s)=>a+s.rows.length,0)} baris belanja.`:'Belum ada data lembaga.';
+  $('rsData').disabled=$('rsCadang').disabled=!n;$('rsUndoBox').hidden=!u;
+  if(u)$('rsUndoInfo').textContent=`Tersimpan ${u.S.length} lembaga dari penghapusan terakhir.`}
+function reset(total){
+  if(!confirm(total?'Reset total? Semua data lembaga dan pengaturan kembali ke awal.':`Hapus ${S.length} lembaga dari rekap?`))return;
+  if(S.length)try{localStorage.setItem(UNDO,JSON.stringify({S,set:Object.fromEntries(SET.map(i=>[i,$(i).value]))}))}catch(e){if(!confirm('Data tidak bisa disimpan untuk dibatalkan. Tetap hapus?'))return}
+  if(total)SET.forEach(i=>$(i).value=AWAL[i]);
+  S=[];$('log').innerHTML='';$('cari').value='';render();go('reset')}
+$('clr').onclick=()=>reset(false);$('rsData').onclick=()=>reset(false);$('rsAll').onclick=()=>reset(true);
+$('rsCadang').onclick=()=>$('bk').click();
+$('rsUndo').onclick=()=>{const u=simpanan();if(!u)return;
+  if(S.length&&!confirm('Data yang sekarang akan diganti. Lanjutkan?'))return;
+  S=u.S;SET.forEach(i=>{if(u.set[i]!=null)$(i).value=u.set[i]});localStorage.removeItem(UNDO);render();go('rincian')};
 SET.forEach(i=>$(i).addEventListener('change',render));
 {const z=$('dSI'),f=$('fSI');z.onclick=()=>f.click();
   f.onchange=()=>{const a=[...f.files];f.value='';if(a.length)importSI(a)};
