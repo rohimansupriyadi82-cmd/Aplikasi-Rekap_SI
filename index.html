@@ -159,12 +159,35 @@ tfoot td{background:#f3e7c6;border-color:#e2cf9b;position:sticky;bottom:0}
 .rinci{font-size:12px}.rinci th{font-size:10.5px}.rinci th,.rinci td{padding-left:3px;padding-right:3px}
 }
 </style>
+<style>
+@media screen{
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.steps button{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;cursor:pointer;color:var(--navy)}
+.steps i{width:30px;height:30px;flex:none;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;font-style:normal;font-weight:700}
+.steps .ok i{background:var(--navy);color:var(--goldl)}.steps small{display:block;color:var(--mute);font-size:11.5px}
+.contoh{color:var(--mute);text-align:center;margin:12px 0 0}
+.penerima{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:12px;font-size:12px;color:var(--mute)}
+.penerima input{width:min(320px,100%);padding:6px 10px;border:1px solid #d8cfb8;border-radius:8px;font:inherit;text-align:center}
+.rinci{border-collapse:separate;border-spacing:0}
+.rinci td{padding-top:3px;padding-bottom:3px}
+.rinci th:nth-child(1),.rinci tbody td:nth-child(1),.rinci tfoot td:nth-child(1){position:sticky;left:0;width:34px;min-width:34px;max-width:34px}
+.rinci th:nth-child(2),.rinci tbody td:nth-child(2),.rinci tfoot td:nth-child(2){position:sticky;left:34px;box-shadow:4px 0 6px -3px #0b1a3340}
+.rinci tbody td:nth-child(-n+2){background:#fff;z-index:1}.rinci tbody tr:nth-child(even) td:nth-child(-n+2){background:#fbf9f3}
+.rinci th:nth-child(-n+2){z-index:4}.rinci tfoot td{background:#f3e7c6}.rinci tfoot td:nth-child(-n+2){z-index:3}
+dialog{border:0;border-top:3px solid var(--gold);border-radius:14px;padding:20px;width:min(560px,92vw);box-shadow:0 24px 70px #0b1a3366}
+dialog::backdrop{background:#0b1a3399}dialog h2{margin:0 0 10px;font:700 18px Georgia,serif}
+dialog ul{max-height:45vh;overflow:auto;padding-left:18px;line-height:1.5}dialog li.err{color:#b42318;font-weight:600}
+dialog div{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+}
+@media screen and (max-width:800px){.shead{flex-wrap:wrap}.shead .titles{order:-1;flex-basis:100%}.steps{grid-template-columns:1fr 1fr}.rinci td:nth-child(2) textarea{width:120px}.rinci td:nth-child(2){min-width:0!important}}
+@media print{dialog{display:none}}
+</style>
 <style id="pg"></style>
 </head>
 <body>
 <div class="app">
 <aside>
- <div class="brand"><div class="logo"><svg class="lg" viewBox="0 0 48 48" aria-label="Orang bekerja di depan laptop"><circle cx="17" cy="11" r="5.5"/><path d="M9 39V28a8 8 0 0 1 15-3.5l3.5 6.5H32M17 30v1a4 4 0 0 0 4 4h8"/><path d="M28 35h11l4-14M4 41h40"/></svg></div><div><b id="brand">Kuli Berkah</b><small>Rekap Pencairan SI</small></div></div>
+ <div class="brand"><div class="logo"><svg class="lg" viewBox="0 0 48 48" aria-label="Orang bekerja di depan laptop"><circle cx="17" cy="11" r="5.5"/><path d="M9 39V28a8 8 0 0 1 15-3.5l3.5 6.5H32M17 30v1a4 4 0 0 0 4 4h8"/><path d="M28 35h11l4-14M4 41h40"/></svg></div><div><b id="brand">Tim Kuli Berkah</b><small>Rekap Pencairan SI</small></div></div>
  <nav>
   <button class="on" data-v="impor"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5l5 5M4 16v4h16v-4"/></svg>Impor SI Sekolah</button>
   <button data-v="rincian"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 10v10"/></svg>Rincian Sekolah<i id="nS">0</i></button>
@@ -180,10 +203,12 @@ tfoot td{background:#f3e7c6;border-color:#e2cf9b;position:sticky;bottom:0}
   <button class="btn go" id="exp"><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Export Excel</button></div></div>
  <main>
   <section class="view on" id="v-impor">
+   <div class="steps" id="steps"></div>
    <div class="card">
     <div class="drop" id="dSI"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M12 18v-6m0 0l-3 3m3-3l3 3"/></svg>
     <b>Impor File SI Sekolah</b><span>Klik atau seret file .xlsx ke sini. Boleh banyak file sekaligus, baris honor dilewati otomatis.</span></div>
     <input type="file" id="fSI" accept=".xlsx" multiple hidden>
+    <p class="contoh" id="contohBox">Ingin mencoba dulu? <button class="btn" id="contoh">Muat data contoh</button></p>
     <div id="log"></div>
    </div>
    <div class="stats" id="stats"></div>
@@ -196,7 +221,7 @@ tfoot td{background:#f3e7c6;border-color:#e2cf9b;position:sticky;bottom:0}
     <label>Sekolah<select id="amSek"></select></label>
     <label>Ukuran amplop<select id="amUk"><option value="230x110">Panjang / No. 90 — 23 × 11 cm</option><option value="220x110">DL — 22 × 11 cm</option><option value="162x114">C6 — 16,2 × 11,4 cm</option><option value="152x95">No. 104 — 15,2 × 9,5 cm</option></select></label>
     <label>Persentase CV yang dipakai<select id="amPct"><option value="p1">Sheet Lembaga</option><option value="p2">Sheet Rekanan</option></select></label>
-    <label>Tempat &amp; tanggal (boleh kosong)<input id="amTgl" placeholder="Babelan, 23 Desember 2026"></label>
+    <label>Tempat &amp; tanggal (boleh kosong)<input id="amTgl" placeholder="Contoh: Kota, 1 Januari 2026"></label>
     <label>Nama yang menyerahkan (boleh kosong)<input id="amDari" placeholder="Nama petugas CV"></label></div>
     <p class="hint" id="amWarn" style="color:#b42318" hidden></p>
     <p class="hint">Di jendela cetak: pilih ukuran kertas yang sama dengan amplop, <b>Skala 100%</b>, <b>Margin: Tidak ada</b>, dan matikan <b>Header &amp; footer</b>. Coba dulu di kertas biasa untuk memastikan arah masuk amplop di printer.</p>
@@ -206,7 +231,7 @@ tfoot td{background:#f3e7c6;border-color:#e2cf9b;position:sticky;bottom:0}
   <section class="view" id="v-atur"><div class="card"><h2>Cadangan data</h2>
      <p class="hint" style="margin-top:0">Data hanya tersimpan di browser ini. Simpan cadangan secara berkala, atau gunakan untuk memindahkan data ke komputer lain.</p>
      <button class="btn" id="bk">Simpan cadangan</button> <button class="btn" id="rs">Pulihkan cadangan</button><input type="file" id="fR" accept=".json" hidden></div><div class="card"><h2>Identitas rekap</h2><div class="grid">
-    <label>Nama CV<input id="cv" value="Kuli Berkah"></label>
+    <label>Nama CV<input id="cv" value="Tim Kuli Berkah"></label>
     <label>Triwulan<select id="tw"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
     <label>Tahun Anggaran<input id="th" type="number" value="2026"></label>
     <label>Kecamatan<input id="kec" value="BABELAN"></label></div></div>
@@ -263,13 +288,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  * @copyright Louis-Dominique Dubeau
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map</script>
+<dialog id="dlg"><h2>Periksa dulu sebelum lanjut</h2><ul id="cekIsi"></ul><div><button class="btn" id="cekBalik">Periksa dulu</button><button class="btn go" id="cekLanjut">Tetap lanjut</button></div></dialog>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), KEY='rekapSIcv';
 let S=[];   // [{nama, rows:[{uraian,norek,nominal,adm}], honor:{n,total}}]
 const SET=['cv','tw','th','kec','p1','p2','pph','adm','amUk','amPct','amTgl','amDari'];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,set:Object.fromEntries(SET.map(i=>[i,$(i).value]))}))}catch(e){}};
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S||[];SET.forEach(i=>{if(d.set[i]!=null)$(i).value=d.set[i]});if($('cv').value==='CV. MELATI JAYA')$('cv').value='Kuli Berkah'}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:2,S,set:Object.fromEntries(SET.map(i=>[i,$(i).value]))}))}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S||[];SET.forEach(i=>{if(d.set[i]!=null)$(i).value=d.set[i]});if(!(d.v>=2))$('cv').value='Tim Kuli Berkah'}}catch(e){}
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>Math.round(n).toLocaleString('id-ID');
@@ -337,8 +363,9 @@ async function importSI(files){
       if(!d.rows.length){log(`${file.name}: tidak ada baris belanja yang terbaca. Pastikan ini file SI sekolah.`,'err');continue}
       if(!S.length){if(d.tw)$('tw').value=d.tw;if(d.th)$('th').value=d.th}
       else if(d.tw&&d.tw!==$('tw').value)log(`${d.nama}: SI tertulis TW ${d.tw}, sedangkan rekap TW ${$('tw').value}. Periksa kembali.`,'warn');
+      S=S.filter(s=>!s.contoh);
       const item={nama:d.nama,kepsek:d.kepsek,cek:d.cek,rows:d.rows,honor:{n:d.honor.length,total:d.honor.reduce((t,r)=>t+r.nominal,0)}},i=S.findIndex(s=>s.nama===d.nama);
-      if(i>=0&&confirm(`${d.nama} sudah ada di rekap.\n\nOK = ganti dengan data SI ini\nBatal = tambahkan sebagai tabel baru`))S[i]=item;else S.push(item);
+      if(i>=0&&confirm(`${d.nama} sudah ada di rekap.\n\nOK = ganti dengan data SI ini\nBatal = tambahkan sebagai tabel baru`)){item.kepsek=item.kepsek||S[i].kepsek;S[i]=item}else S.push(item);
       log(`${d.nama}: ${d.rows.length} baris belanja masuk, total Rp ${fmt(d.rows.reduce((t,r)=>t+r.nominal,0))}.`+
         (item.honor.n?` Honor dilewati ${item.honor.n} baris (Rp ${fmt(item.honor.total)}).`:''));
     }catch(e){log(file.name+' gagal dibaca (pastikan formatnya .xlsx): '+e.message,'err')}
@@ -367,6 +394,7 @@ function render(){
   <div class="shead"><button class="x" data-up="${i}" title="Naikkan">▲</button><button class="x" data-down="${i}" title="Turunkan">▼</button>
   <div class="titles"><small>${esc(title())}</small><input class="school" data-i="${i}" data-k="nama" value="${esc(s.nama)}"></div>
   <button class="x red" data-del="${i}">Hapus sekolah</button></div>
+  <label class="penerima">Nama penerima<input data-i="${i}" data-k="kepsek" value="${esc(s.kepsek||'')}" placeholder="Ketik nama penerima"></label>
   <div class="scroll"><table class="rinci" style="min-width:1060px"><thead><tr>${HEAD($('p1').value).map(h=>`<th>${esc(h)}</th>`).join('')}<th></th></tr></thead><tbody>
   ${s.rows.map((r,j)=>{const c=calc(r,p),at=`data-i="${i}" data-j="${j}"`;return`<tr><td>${j+1}</td>
    <td style="min-width:170px"><textarea rows="2" ${at} data-k="uraian">${esc(r.uraian)}</textarea></td>
@@ -385,7 +413,7 @@ function render(){
   const t=totals(S.flatMap(s=>s.rows),p),n=S.reduce((a,s)=>a+s.rows.length,0);
   $('stats').innerHTML=[['Sekolah / baris belanja',`${S.length} / ${n}`],['Total nominal','Rp '+fmt(t[0])],[`Persentase CV ${esc($('p1').value)}%`,'Rp '+fmt(t[6])],['Diterima sekolah','Rp '+fmt(t[7])]]
    .map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
-  pintar();$('nS').textContent=S.length;$('brand').textContent=$('cv').value;
+  pintar();langkah();$('nS').textContent=S.length;$('brand').textContent=$('cv').value;
   $('exp').disabled=$('clr').disabled=!S.length;filter();save();
   const old=$('amSek').value;
   $('amSek').innerHTML='<option value="">Semua sekolah</option>'+S.map((s,i)=>`<option value="${i}">${esc(s.nama)}</option>`).join('');
@@ -394,6 +422,7 @@ function render(){
 
 $('list').addEventListener('change',e=>{const d=e.target.dataset;if(!d.k)return;
   if(d.k==='nama')S[d.i].nama=e.target.value.trim().toUpperCase();
+  else if(d.k==='kepsek')S[d.i].kepsek=e.target.value.trim();
   else if(d.k==='ppn')S[d.i].rows[d.j].ppn=e.target.checked;
   else S[d.i].rows[d.j][d.k]=(d.k==='nominal'||d.k==='adm')?parseFloat(e.target.value)||0:e.target.value;
   render()});
@@ -444,7 +473,7 @@ function zoomEnv(){const box=$('amList').clientWidth,w=size()[0]*96/25.4;
   if(box)$('amList').querySelectorAll('.env').forEach(e=>e.style.zoom=Math.min(1,(box-24)/w))}
 addEventListener('resize',zoomEnv);
 $('amSek').onchange=amplop;
-$('cetak').onclick=()=>print();
+$('cetak').onclick=()=>pastikan('cetak',()=>{sudah.cetak=true;langkah();print()});
 
 /* ---------- cek otomatis, grafik, terbilang, cadangan ---------- */
 function terbilang(n){
@@ -476,17 +505,43 @@ function periksa(){
   return out}
 function pintar(){
   if(!S.length){$('pintar').innerHTML='';return}
-  const c=periksa(),d=S.map(s=>totals(s.rows,rate('p1'))[7]),max=Math.max(...d,1);
-  $('pintar').innerHTML=`<div class="card"><h2>Pemeriksaan otomatis</h2>${c.length?c.map(([m,k])=>`<div class="cek ${k}"><svg viewBox="0 0 24 24">${k==='ok'?'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>':'<path d="M12 4L2.8 20h18.4zM12 10v4M12 17v.5"/>'}</svg><span>${esc(m)}</span></div>`).join(''):'<div class="cek ok">✅ <span>Tidak ditemukan VA kosong atau ganda, baris dobel, maupun nilai minus.</span></div>'}</div>
+  const c=[...periksa(),...S.filter(s=>!s.kepsek).map(s=>[`${s.nama}: nama penerima masih kosong.`,''])],d=S.map(s=>totals(s.rows,rate('p1'))[7]),max=Math.max(...d,1);
+  $('pintar').innerHTML=`<div class="card"><h2>Pemeriksaan otomatis</h2>${c.length?c.map(([m,k])=>`<div class="cek ${k}"><svg viewBox="0 0 24 24">${k==='ok'?'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>':'<path d="M12 4L2.8 20h18.4zM12 10v4M12 17v.5"/>'}</svg><span>${esc(m)}</span></div>`).join(''):'<div class="cek ok"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span>Tidak ditemukan VA kosong atau ganda, baris dobel, maupun nilai minus.</span></div>'}</div>
    <div class="card"><h2>Diterima per sekolah</h2>${S.map((s,i)=>`<div class="bar"><span>${esc(s.nama)}</span><div><i style="width:${Math.max(0,d[i])/max*100}%"></i></div><b>Rp ${fmt(d[i])}</b></div>`).join('')}</div>`}
-$('bk').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({S,set:Object.fromEntries(SET.map(i=>[i,$(i).value]))})],{type:'application/json'})),a=document.createElement('a');
+$('bk').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({v:2,S,set:Object.fromEntries(SET.map(i=>[i,$(i).value]))})],{type:'application/json'})),a=document.createElement('a');
   const d=new Date();a.href=url;a.download=`cadangan_rekap_${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)};
 $('rs').onclick=()=>$('fR').click();
 $('fR').onchange=async()=>{const f=$('fR').files[0];$('fR').value='';if(!f)return;
-  try{const d=JSON.parse(await f.text()),data=d.S.map(s=>({nama:String(s.nama),honor:s.honor,kepsek:String(s.kepsek||''),cek:s.cek,rows:s.rows.map(r=>({uraian:String(r.uraian),norek:String(r.norek),nominal:+r.nominal||0,adm:+r.adm||0,ppn:r.ppn!==false}))}));
+  try{const d=JSON.parse(await f.text()),data=d.S.map(s=>({nama:String(s.nama),honor:s.honor,contoh:s.contoh,kepsek:String(s.kepsek||''),cek:s.cek,rows:s.rows.map(r=>({uraian:String(r.uraian),norek:String(r.norek),nominal:+r.nominal||0,adm:+r.adm||0,ppn:r.ppn!==false}))}));
     if(S.length&&!confirm('Ganti semua data sekarang dengan isi cadangan?'))return;
-    S=data;SET.forEach(i=>{if(d.set&&d.set[i]!=null)$(i).value=d.set[i]});render();alert('Cadangan berhasil dipulihkan.')
+    S=data;SET.forEach(i=>{if(d.set&&d.set[i]!=null&&(i!=='cv'||d.v>=2))$(i).value=d.set[i]});render();alert('Cadangan berhasil dipulihkan.')
   }catch(e){alert('File cadangan tidak bisa dibaca.')}};
+
+/* ---------- langkah kerja, data contoh, pemeriksaan sebelum export ---------- */
+let sidik='',sudah={};
+const masalah=()=>S.length?[...periksa().filter(x=>x[1]!=='ok'),...S.filter(s=>!s.kepsek).map(s=>[`${s.nama}: nama penerima masih kosong.`,''])]:[];
+function langkah(){
+  const baru=JSON.stringify([S,SET.map(i=>$(i).value)]);if(baru!==sidik){sidik=baru;sudah={}}
+  const n=masalah().length;
+  $('steps').innerHTML=[['Impor',S.length?S.length+' sekolah':'Masukkan file SI',S.length],['Periksa',!S.length?'Menunggu data':n?n+' hal perlu dicek':'Semua beres',S.length&&!n],
+    ['Cetak Amplop',sudah.cetak?'Jendela cetak dibuka':'Satu per sekolah',sudah.cetak],['Export',sudah.export?'File sudah dibuat':'Unduh Excel',sudah.export]]
+    .map(([a,b,ok],i)=>`<button data-l="${i}" class="${ok?'ok':''}"><i>${ok?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>':i+1}</i><span><b>${a}</b><small>${b}</small></span></button>`).join('');
+  $('contohBox').hidden=S.length>0}
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  [()=>$('dSI').click(),()=>$('pintar').scrollIntoView({behavior:'smooth'}),()=>go('amplop'),()=>$('exp').click()][b.dataset.l]()};
+$('contoh').onclick=()=>{
+  const baris=(n,u,v)=>({uraian:u,norek:'00000000000000'+String(n).padStart(2,'0'),nominal:v,adm:parseFloat($('adm').value)||0});
+  S=[{nama:'TK CONTOH MELATI',kepsek:'Nama Penerima A',contoh:true,honor:{n:0,total:0},rows:[baris(1,'Contoh alat tulis kantor',1000000),baris(2,'Contoh alat permainan edukatif',2000000)]},
+     {nama:'TK CONTOH MAWAR',kepsek:'',contoh:true,honor:{n:0,total:0},rows:[baris(3,'Contoh perlengkapan kebersihan',750000),baris(4,'Contoh tinta printer',500000)]}];
+  render()};
+/* tanya dulu bila masih ada yang perlu dicek */
+function pastikan(label,lanjut){
+  const m=masalah();if(!m.length){lanjut();return}
+  $('cekIsi').innerHTML=m.map(([t,k])=>`<li class="${k}">${esc(t)}</li>`).join('');
+  $('cekLanjut').textContent='Tetap '+label;
+  $('cekLanjut').onclick=()=>{$('dlg').close();lanjut()};
+  $('cekBalik').onclick=()=>{$('dlg').close();go(m.every(x=>/penerima/.test(x[0]))?'rincian':'impor')};
+  $('dlg').showModal()}
 
 /* ---------- export ---------- */
 const C={navy:'FF0F2A4A',blue:'FF1F5AA6',soft:'FFDCE8F8',zebra:'FFF5F8FD',total:'FFFDE3A1',white:'FFFFFFFF',ink:'FF1B2435',line:'FF8A99B0'};
@@ -615,12 +670,13 @@ async function build(){
   recapSheet(wb,b);
   receiptSheet(wb,recapSheet(wb,a,'LEMBAGA ','p1'));
   return wb.xlsx.writeBuffer()}
-$('exp').onclick=async()=>{
+$('exp').onclick=()=>pastikan('export',async()=>{
   try{const url=URL.createObjectURL(new Blob([await build()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     const a=document.createElement('a');a.href=url;
     a.download=`${$('cv').value}_REKAPITULASI_SI_TW_${$('tw').value}`.replace(/[^\w.-]+/g,'_')+'.xlsx';
     a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
-  }catch(e){log('Export gagal: '+e.message,'err')}};
+    sudah.export=true;langkah()
+  }catch(e){log('Export gagal: '+e.message,'err')}});
 render();go('impor');
 </script>
 </body>
